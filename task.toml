@@ -1,0 +1,32 @@
+artifacts = ["/app/report.json"]
+
+[task]
+name = "dynamo/log-report"
+description = "Read an Apache-style request log and generate a deterministic JSON activity report."
+
+[metadata]
+category = "data_processing_and_etl"
+subcategory = "text_processing"
+task_objective = ["transform", "generate"]
+artifact_type = ["text_or_log_file", "generated_output_artifact"]
+expert_time_estimate_hours = 0.3
+model_tested = "GPT-5.4"
+agent_tested = "Terminus-2"
+difficulty_explanation = "The task requires converting raw access-log records into an exact JSON contract. A correct implementation must skip blank records, count repeated requests, produce a sorted set of client addresses, retain complete per-path frequencies, and resolve equal path counts using a deterministic lexicographic rule."
+solution_explanation = "Read /app/access.log line by line, discard empty entries, extract the client address and requested path, and accumulate the required totals. Sort the distinct client addresses and path mapping, select the highest-frequency path with the specified lexicographic tie-break, and serialize the completed object to /app/report.json."
+verification_explanation = "The verifier loads /app/report.json as JSON, requires the exact four-field schema, and independently validates the non-empty request total, sorted unique client addresses, complete path counts, and tie-broken most-requested path. The shell harness also emits the required CTRF report and binary Harbor reward."
+
+[verifier]
+timeout_sec = 120.0
+
+[agent]
+timeout_sec = 120.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240
+gpus = 0
+allow_internet = true
+mcp_servers = []
